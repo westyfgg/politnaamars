@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Політ на Марс</title>
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#10142b;color:#fff;line-height:1.5}
+header{background:#0a0c1c;padding:14px 5%;display:flex;justify-content:space-between;align-items:center}
+header b{font-size:20px}
+header a{color:#ccc;margin-left:20px;text-decoration:none}
+header a:hover{color:#ff8a4c}
+main{max-width:900px;margin:0 auto;padding:0 20px}
+h1{font-size:42px;margin:60px 0 10px}
+h2{font-size:28px;margin:50px 0 12px}
+.lead{color:#ccd;font-size:18px;max-width:600px}
+a.btn,button{background:#e0531f;color:#fff;border:0;padding:11px 22px;font-size:16px;text-decoration:none;display:inline-block;cursor:pointer;margin-top:16px}
+a.btn:hover,button:hover{background:#c0431a}
+
+#scene{position:relative;height:420px;overflow:hidden;margin-top:10px;border:2px solid #fff}
+#earth,#mars{position:absolute;border-radius:50%}
+#earth{background:#2f6fd0}
+#mars{background:#b9461f;left:50%;margin-left:-50%}
+#info{position:absolute;left:24px;top:24px;right:24px;text-shadow:0 0 6px #000}
+#info h3{margin:4px 0 6px;font-size:26px}
+#info p{margin:0;max-width:420px}
+#slider{width:100%;margin:18px 0 4px;cursor:pointer}
+.row{display:flex;justify-content:space-between;font-size:14px;color:#aab}
+
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid #556;padding:10px;text-align:left}
+th{background:#1d2347}
+
+form{max-width:420px}
+label{display:block;margin-top:14px}
+input,select,textarea{width:100%;box-sizing:border-box;padding:8px;font-size:15px;margin-top:4px}
+#msg{margin-top:12px;color:#ffb27a}
+footer{background:#0a0c1c;margin-top:60px;padding:20px;text-align:center;color:#bbc;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <b>СФКЕІТ Mars</b>
+  <div><a href="#route">Маршрут</a><a href="#tickets">Ціни</a><a href="#book">Заявка</a></div>
+</header>
+
+<main>
+  <h1>Політ на Марс</h1>
+  <p class="lead">Це навчальний сайт турагенції, яка організовує подорожі на Марс. Політ триває 200 днів, з них близько 180 ви летите, а решту часу проводите на планеті.</p>
+  <a class="btn" href="#book">Залишити заявку</a>
+
+  <h2 id="route">Маршрут</h2>
+  <p>Пересувайте повзунок, щоб побачити, що відбувається на кожному етапі польоту.</p>
+  <div id="scene">
+    <div id="earth"></div>
+    <div id="mars"></div>
+    <div id="info"><div id="day"></div><h3 id="ttl"></h3><p id="txt"></p></div>
+  </div>
+  <input type="range" id="slider" min="0" max="100" value="0" aria-label="Етап польоту">
+  <div class="row"><span>Старт</span><span>Політ</span><span>Посадка</span><span>Екскурсії</span></div>
+
+  <h2 id="tickets">Ціни</h2>
+  <table>
+    <tr><th>Клас</th><th>Що входить</th><th>Ціна</th></tr>
+    <tr><td>Економ</td><td>Каюта на чотирьох, базове харчування, одна екскурсія</td><td>2 млн грн</td></tr>
+    <tr><td>Комфорт</td><td>Окрема каюта, усі екскурсії, фото і відео</td><td>5 млн грн</td></tr>
+    <tr><td>Преміум</td><td>Люкс, особистий гід, поїздка на марсоході</td><td>12 млн грн</td></tr>
+  </table>
+
+  <h2 id="book">Заявка</h2>
+  <form id="form">
+    <label>Ім’я <input id="name" type="text" required></label>
+    <label>E-mail <input type="email" required></label>
+    <label>Клас квитка
+      <select><option>Економ</option><option>Комфорт</option><option>Преміум</option></select>
+    </label>
+    <label>Побажання <textarea rows="3"></textarea></label>
+    <button type="submit">Надіслати</button>
+    <div id="msg"></div>
+  </form>
+</main>
+
+<footer>
+  Самбірський фаховий коледж інформаційних технологій, 2026<br>
+  Виконав студент групи 14П Бідник Андрій
+</footer>
+
+<script>
+const stages=[
+ ['Старт із Землі','Підготовка, інструктаж і запуск ракети з космодрому.'],
+ ['Політ у космосі','Невагомість, тренування, лекції астронавтів.'],
+ ['Посадка на Марс','Гальмування в атмосфері й перші кроки по ґрунту.'],
+ ['Екскурсії','Гора Олімп, каньйон Марінера, марсіанські заходи сонця.']
+];
+// кольори фону для кожного етапу
+const col=[[40,90,170],[8,8,25],[120,45,22],[170,80,45]];
+const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+const $=id=>document.getElementById(id);
+function update(){
+  const p=$('slider').value/100, f=p*3, i=Math.min(2,Math.floor(f));
+  $('scene').style.background='rgb('+mix(col[i],col[i+1],f-i)+')';
+  const e=$('earth'), s=220-170*p;
+  e.style.width=e.style.height=s+'px';
+  e.style.right=(40+p*60)+'px'; e.style.top=(120-p*100)+'px';
+  e.style.opacity=Math.max(0,1-p*1.4);
+  const m=$('mars'), W=80+900*p*p;
+  m.style.width=m.style.height=W+'px';
+  m.style.bottom=-(W*0.55)+'px'; m.style.marginLeft=-(W/2)+'px';
+  const st=stages[Math.min(3,Math.round(f))];
+  $('day').textContent='День '+Math.round(1+p*199);
+  $('ttl').textContent=st[0];
+  $('txt').textContent=st[1];
+}
+$('slider').addEventListener('input',update);
+update();
+$('form').addEventListener('submit',function(e){
+  e.preventDefault();
+  $('msg').textContent='Дякуємо, '+$('name').value+'! Заявку прийнято.';
+  this.reset();
+});
+</script>
+</body>
+</html>
